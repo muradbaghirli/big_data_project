@@ -31,9 +31,9 @@ ones (show `CometIcebergNativeScan`, `CometHashAggregate` and `CometExchange` in
 REST catalog, snapshots, data files; `iceberg-datafusion` (iceberg-rust) on the DataFusion
 side and Comet's native Iceberg reader.
 
-### 2.5 Distributed execution
-Summary of [ballista.md](ballista.md) and of the prototype, with its results from
-`results/distributed_sf10.txt`.
+### 2.5 Out of scope
+Multiple machines, and so Ballista and Spark's fault tolerance and multi-machine scaling,
+were not tested.
 
 ## 3. Lakehouse design
 Raw → models → marts; the table of models and the table of marts (from the proposal), with

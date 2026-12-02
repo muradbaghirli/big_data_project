@@ -17,8 +17,8 @@ All engines share one Iceberg REST catalog and the same Parquet data files.
 sql/tpch/        22 TPC-H queries (validation parameters, dates pre-computed)
 sql/models/      dimensional model: 3 facts + 4 dimensions
 sql/marts/       5 computation-heavy marts
-src/dfbench/     engines, runners, monitor, validation, analysis, distributed prototype
-docs/            methodology, Ballista overview, report skeleton
+src/dfbench/     engines, runners, monitor, validation, analysis
+docs/            methodology, report skeleton, experiment report
 scripts/         run_experiment.sh (the whole pipeline)
 results/         CSVs, saved answers, query plans, figures, summary_sf*.md
 ```
@@ -52,7 +52,6 @@ docker compose run --rm bench --sf 10 tpch --engine comet --runs 3 --warmup 1
 docker compose run --rm bench --sf 10 tpch --engine datafusion --queries q09 q18 q21
 docker compose run --rm bench --sf 10 lakehouse --engine spark --only fact_lineitem mart_part_affinity
 docker compose run --rm bench --sf 10 validate
-docker compose run --rm bench --sf 10 distributed --workers 4
 docker compose run --rm bench --sf 10 report
 ```
 

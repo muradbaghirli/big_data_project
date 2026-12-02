@@ -26,7 +26,6 @@ Machine details for each engine are in `results/env_<engine>_sf10.txt`.
 | TPC-H, 3 engines | `tpch --engine {datafusion,spark,comet} --runs 3 --warmup 1` | `sql/tpch/q01–q22.sql`, `src/dfbench/bench.py`, `src/dfbench/engines/*` | `results/tpch_<engine>_sf10.csv`, `results/plans/sf10/`, `results/answers/sf10/` |
 | Correctness | `validate` | `src/dfbench/validate.py` | log: **44/44 answers match** |
 | Lakehouse, 3 engines | `lakehouse --engine {…} --runs 3` | `sql/models/*.sql` (7), `sql/marts/*.sql` (5) | `results/lakehouse_<engine>_sf10.csv`, `warehouse/models/*`, `warehouse/marts/*` |
-| Distributed prototype | `distributed --workers 4` | `src/dfbench/distributed/*` | `results/distributed_sf10.txt` |
 | Scan test (extra) | `python scripts/scan_test.py` | DataFusion: Iceberg connector vs plain Parquet, same files | `results/scan_test_sf10.txt` |
 | Summary and charts | `report` | `src/dfbench/analyze.py` | `results/summary_sf10.md`, `results/figures/*_sf10.png` |
 
@@ -101,18 +100,6 @@ Chart: `results/figures/tpch_shuffle_vs_speedup_sf10.png`.
 * All engines produced identical row counts for every table.
 
 Charts: `results/figures/lakehouse_runtime_sf10.png` and `lakehouse_memory_sf10.png`.
-
-### 3.5 Distributed prototype (4 worker processes)
-
-| Query | Distributed | Single-node DataFusion | Shuffle | Result |
-|---|---|---|---|---|
-| TPC-H Q1 | 0.70 s | 4.54 s | 0 MB | matches |
-| Large group-by (inner part of Q18) | 1.46 s | 1.38 s | 345 MB | matches |
-
-Q1 is faster distributed because the workers read Parquet directly, avoiding the
-single-stream Iceberg scan, the same effect as in §3.2. The shuffle-heavy query is no faster
-than single-node: moving 345 MB between processes costs as much as it saves. That is the
-cost the proposal attributes to Spark's shuffle.
 
 ## 4. Problems found during the run and how they were fixed
 

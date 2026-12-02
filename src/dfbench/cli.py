@@ -44,9 +44,6 @@ def main(argv: list[str] | None = None) -> int:
     v.add_argument("--reference", default="spark")
     sub.add_parser("report", help="write summary tables and figures")
 
-    d = sub.add_parser("distributed", help="run the mini distributed engine prototype")
-    d.add_argument("--workers", type=int, default=4)
-
     args = p.parse_args(argv)
     logging.basicConfig(
         level=logging.DEBUG if args.verbose else logging.INFO,
@@ -87,10 +84,6 @@ def main(argv: list[str] | None = None) -> int:
         from dfbench.analyze import report
 
         print(report(settings))
-    elif args.cmd == "distributed":
-        from dfbench.distributed.coordinator import run_demo
-
-        run_demo(settings, workers=args.workers)
     return 0
 
 

@@ -32,8 +32,5 @@ for e in "${ENGINES[@]}"; do
   bench lakehouse --engine "$e" --runs "$RUNS"
 done
 
-# Distributed prototype (DataFusion workers).
-bench distributed --workers 4 | tee "results/distributed_sf${SF}.txt"
-
 bench report
 echo "done -> results/summary_sf${SF}.md"

@@ -217,26 +217,7 @@ files**, but read directly instead of through the Iceberg connector.
 young *DataFusion–Iceberg integration*. A benchmark can end up measuring the connector
 instead of the engine, and only a controlled experiment like this one shows the difference.
 
-## Step 10: The distributed prototype
-
-**What:** `src/dfbench/distributed/` splits a query across 4 worker *processes*, each with its
-own DataFusion:
-1. **Stage 1:** each worker aggregates its share of the files and splits the result by key
-   into buckets.
-2. **Shuffle:** bucket *b* from every worker is sent to worker *b*.
-3. **Stage 2:** each worker finishes the aggregation for its keys.
-
-**Results:**
-- Q1 got faster, but only because the workers read Parquet directly, the same effect as
-  Step 9.
-- The shuffle-heavy query was **no faster**: moving 345 MB between processes cost as much as
-  the extra parallelism saved.
-
-**Lesson:** this is the trade-off that Ballista and Spark make. Splitting work across
-processes or machines lets you scale out, but every stage boundary costs a shuffle. On one
-machine, that cost is mostly overhead, which is exactly the proposal's argument about Spark.
-
-## Step 11: Analyze and report
+## Step 10: Analyze and report
 
 `analyze.py` turns the CSVs into median tables (`results/summary_sf10.md`), charts
 (`results/figures/`), and the prediction check (does DataFusion's advantage grow with Spark's
@@ -266,7 +247,6 @@ conclusions.
   still runs in full.
 - I adjusted one result file by hand: the run numbers of Comet's extra rebuilds in
   `results/lakehouse_comet_sf10.csv` (values unchanged).
-- `docs/ballista.md` should be checked against Ballista's documentation before you cite it.
 
 ## Where to look
 
