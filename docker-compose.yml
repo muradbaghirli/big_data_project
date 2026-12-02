@@ -1,0 +1,48 @@
+# Iceberg REST catalog + benchmark runner.
+# The project directory is mounted at the SAME absolute path in every container, so Iceberg
+# table locations (file:/<project>/warehouse/...) are valid paths for every engine.
+#
+#   docker compose up -d iceberg-rest
+#   docker compose run --rm bench --sf 10 tpch --engine comet
+services:
+  iceberg-rest:
+    image: apache/iceberg-rest-fixture:1.10.0
+    container_name: dfbench-iceberg-rest
+    ports:
+      - "8181:8181"
+    environment:
+      CATALOG_WAREHOUSE: file://${PWD}/warehouse
+      CATALOG_IO__IMPL: org.apache.iceberg.hadoop.HadoopFileIO
+      CATALOG_URI: jdbc:sqlite:file:${PWD}/warehouse/catalog.db
+      CATALOG_JDBC_USER: user
+      CATALOG_JDBC_PASSWORD: password
+    volumes:
+      - ${PWD}/warehouse:${PWD}/warehouse
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8181/v1/config"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  bench:
+    build: .
+    image: dfbench:latest
+    profiles: ["bench"]
+    depends_on:
+      iceberg-rest:
+        condition: service_healthy
+    environment:
+      DFBENCH_ROOT: ${PWD}
+      DFBENCH_CATALOG_URI: http://iceberg-rest:8181
+      DFBENCH_MEMORY_GB: ${DFBENCH_MEMORY_GB:-14}
+      DFBENCH_COMET_OFFHEAP_GB: ${DFBENCH_COMET_OFFHEAP_GB:-10}
+      DFBENCH_THREADS: ${DFBENCH_THREADS:-}
+    volumes:
+      - ${PWD}:${PWD}
+      - spill:/spill          # spill/shuffle on the VM's own disk, not the host bind mount
+    working_dir: ${PWD}
+    shm_size: "2gb"
+
+volumes:
+  spill:

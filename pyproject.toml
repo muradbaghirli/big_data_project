@@ -1,0 +1,44 @@
+[project]
+name = "dfbench"
+version = "0.1.0"
+description = "Apache DataFusion vs Apache Spark (+Comet) on TPC-H and an Iceberg lakehouse"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "datafusion>=54,<55",  # must match the DataFusion major that pyiceberg-core is built against
+    "pyiceberg[pyarrow,sql-sqlite]",
+    "pyiceberg-core>=0.11,<0.12",
+    "pyspark>=3.5,<3.6",
+    "psutil",
+    "pandas",
+    "matplotlib",
+    "tpchgen-cli",
+    "tabulate",
+    "setuptools",  # pyspark 3.5 still imports distutils on Python 3.12
+]
+
+[dependency-groups]
+dev = ["pytest", "ruff"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/dfbench"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "D"]
+ignore = ["D100", "D104", "D105", "D107"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[project.scripts]
+dfbench = "dfbench.cli:main"

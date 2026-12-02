@@ -1,0 +1,12 @@
+.venv
+.spill
+data
+warehouse
+results
+jars
+**/__pycache__
+.pytest_cache
+.ruff_cache
+docs
+tests
+*.pdf
